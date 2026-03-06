@@ -1,0 +1,14 @@
+# 在项目根目录执行: docker compose up -d --build
+services:
+  snake-arena:
+    image: snake-arena:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+      - "9000:9000"
+    environment:
+      - HTTP_PORT=8080
+      - WS_PORT=9000
+    restart: unless-stopped

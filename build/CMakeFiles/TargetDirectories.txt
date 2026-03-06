@@ -1,0 +1,3 @@
+/Users/jxy/Desktop/project/stealth game/build/CMakeFiles/snake_arena.dir
+/Users/jxy/Desktop/project/stealth game/build/CMakeFiles/edit_cache.dir
+/Users/jxy/Desktop/project/stealth game/build/CMakeFiles/rebuild_cache.dir

@@ -1,0 +1,50 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libboost-all-dev nlohmann-json3-dev build-essential
+          mkdir -p build && cd build
+          cmake ..
+          cmake --build . --config Release -j$(nproc)
+          ./snake_arena --help 2>/dev/null || true
+          ls -la snake_arena
+
+      - name: Build Docker image
+        run: docker build -t snake-arena:${{ github.sha }} -t snake-arena:latest .
+
+      - name: Log in to Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push to GHCR
+        if: github.event_name != 'pull_request'
+        run: |
+          IMAGE=${{ env.REGISTRY }}/${{ github.repository_owner }}/snake-arena
+          docker tag snake-arena:${{ github.sha }} $IMAGE:${{ github.sha }}
+          docker tag snake-arena:latest $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}
+          docker push $IMAGE:latest

@@ -1,0 +1,17 @@
+# 本地或 EC2 上可用 docker compose 启动服务
+# 推荐在项目根目录用根目录的 compose: docker compose up -d --build
+# 若在此目录运行，请先 cd 到上一级再: docker compose -f deploy/docker-compose.yml up -d --build
+
+services:
+  snake-arena:
+    image: snake-arena:latest
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+      - "9000:9000"
+    environment:
+      - HTTP_PORT=8080
+      - WS_PORT=9000
+    restart: unless-stopped
